@@ -27,7 +27,7 @@ export default function Auth({ c, onDone }) {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 28, gap: 14 }}>
         <View style={{ alignSelf: 'center' }}><Core size={170} /></View>
         <Text style={{ color: c.text, fontSize: 30, fontWeight: '700', textAlign: 'center' }}>Mamrys AI</Text>
-        <Text style={{ color: c.sub, textAlign: 'center', marginBottom: 10 }}>{create ? 'Crée ton compte Mamrys' : 'Connecte-toi avec ton compte Mamrys'}</Text>
+        <Text style={{ color: c.sub, textAlign: 'center', marginBottom: 10 }}>{create ? 'Crée ton compte Mamrys AI' : 'Connecte-toi à ton compte Mamrys AI'}</Text>
         <TextInput style={input} placeholder="Nom d'utilisateur" placeholderTextColor={c.sub} autoCapitalize="none" autoCorrect={false} value={name} onChangeText={setName} />
         <TextInput style={input} placeholder="Mot de passe" placeholderTextColor={c.sub} secureTextEntry value={pass} onChangeText={setPass} onSubmitEditing={go} />
         {error ? <Text style={{ color: c.danger, textAlign: 'center' }}>{error}</Text> : null}

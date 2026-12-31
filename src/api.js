@@ -42,13 +42,13 @@ export async function loadSession() {
 }
 
 export async function signIn(name, password) {
-  return keep(await auth('token?grant_type=password', { email: cleanName(name) + '@mamrys.com', password }));
+  return keep(await auth('token?grant_type=password', { email: cleanName(name) + '@ai.mamrys.com', password }));
 }
 
 export async function signUp(name, password) {
   if (cleanName(name).length < 3) throw new Error('Nom : 3 lettres ou chiffres minimum.');
   if (password.length < 6) throw new Error('Mot de passe : 6 caractères minimum.');
-  const d = await auth('signup', { email: cleanName(name) + '@mamrys.com', password, data: { account_type: 'user' } });
+  const d = await auth('signup', { email: cleanName(name) + '@ai.mamrys.com', password, data: { account_type: 'user' } });
   return d.access_token ? keep(d) : signIn(name, password);
 }
 
