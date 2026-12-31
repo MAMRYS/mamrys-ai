@@ -1,0 +1,2 @@
+export const light = { dark: false, bg: '#FFFFFF', side: '#F9F9F9', bubble: '#F1F1F1', text: '#0D0D0D', sub: '#6B6B6B', line: '#E5E5E5', accent: '#0B6FE0', code: '#F6F8FA', danger: '#D13438', invert: '#0D0D0D', onInvert: '#FFFFFF' };
+export const dark = { dark: true, bg: '#212121', side: '#171717', bubble: '#2F2F2F', text: '#ECECEC', sub: '#A0A0A0', line: '#3A3A3A', accent: '#2FB6F5', code: '#171717', danger: '#FF6B6B', invert: '#FFFFFF', onInvert: '#0D0D0D' };

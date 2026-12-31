@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Mamrys AI",
+    "slug": "mamrys-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.mamryscompany.mamrysai",
+      "versionCode": 1,
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#FFFFFF" }
+    },
+    "ios": {
+      "bundleIdentifier": "com.mamryscompany.mamrysai",
+      "supportsTablet": true,
+      "infoPlist": { "NSMicrophoneUsageDescription": "Mamrys AI utilise le micro pour tes messages vocaux." }
+    },
+    "plugins": [
+      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 180, "backgroundColor": "#FFFFFF", "dark": { "image": "./assets/splash.png", "backgroundColor": "#212121" } }],
+      ["expo-audio", { "microphonePermission": "Mamrys AI utilise le micro pour tes messages vocaux." }],
+      "expo-font", "expo-asset", "expo-status-bar"
+    ]
+  }
+}
