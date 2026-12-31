@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, Image, FlatList, Pressable, KeyboardAvoidingView, ActivityIndicator, Alert, Share, useColorScheme } from 'react-native';
+import { View, Text, TextInput, Image, FlatList, Pressable, KeyboardAvoidingView, ActivityIndicator, Alert, Share, ScrollView, useColorScheme } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -16,10 +16,16 @@ import Auth from './src/Auth';
 import Drawer from './src/Drawer';
 import Settings from './src/Settings';
 import { Btn, Row } from './src/ui';
+import { Sky, Hex, Panel, Core } from './src/nexus';
 
 const LOGO = require('./assets/logo.png');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const IDEAS = ['Explique-moi simplement un sujet', 'Aide-moi à écrire un message', "Donne-moi des idées pour mon projet", 'Aide-moi à coder'];
+const IDEAS = [
+  ['bulb-outline', 'Imaginer', 'des idées', 'Donne-moi des idées pour '],
+  ['pencil-outline', 'Écrire', 'un message', 'Aide-moi à écrire '],
+  ['code-slash-outline', 'Construire', 'du code', 'Aide-moi à coder '],
+  ['rocket-outline', 'Lancer', 'mon projet', 'Aide-moi à préparer mon projet : '],
+];
 const SYSTEM = "Tu es Mamrys AI, l'assistant créé et possédé par Mamrys Company. Tu réponds dans la langue de la personne, clairement et honnêtement. Tu utilises le Markdown quand c'est utile. Si tu ne sais pas, dis-le.";
 
 export default function App() {
@@ -34,7 +40,7 @@ function Root() {
   const system = useColorScheme();
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState(null);
-  const [prefs, setPrefs] = useState({ theme: 'auto', instructions: '' });
+  const [prefs, setPrefs] = useState({ theme: 'dark', instructions: '' });
   const c = (prefs.theme === 'auto' ? system : prefs.theme) === 'dark' ? dark : light;
 
   useEffect(() => {
@@ -50,12 +56,15 @@ function Root() {
   const savePrefs = (p) => { setPrefs(p); AsyncStorage.setItem('mamrys_prefs', JSON.stringify(p)); };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={{ flex: 1 }}>
+    <Sky c={c} />
+    <SafeAreaView style={{ flex: 1 }}>
       <StatusBar style={c.dark ? 'light' : 'dark'} />
       {!ready ? <ActivityIndicator style={{ flex: 1 }} color={c.accent} />
         : !user ? <Auth c={c} onDone={setUser} />
         : <Chat key={user.id} c={c} user={user} prefs={prefs} setPrefs={savePrefs} onLogout={async () => { await signOut(); setUser(null); }} />}
     </SafeAreaView>
+    </View>
   );
 }
 
@@ -207,7 +216,7 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
       return (
         <View style={{ alignItems: 'flex-end', marginBottom: 14 }}>
           {(m.att || []).map((a) => a.uri ? <Image key={a.id} source={{ uri: a.uri }} style={{ width: 180, height: 180, borderRadius: 14, marginBottom: 6 }} /> : <Text key={a.id} style={{ color: c.sub }}>📄 {a.name}</Text>)}
-          {m.text ? <View style={{ backgroundColor: c.bubble, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, maxWidth: '85%' }}><Text selectable style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>{m.text}</Text></View> : null}
+          {m.text ? <Panel c={c} fill={c.user} cut={12} style={{ maxWidth: '85%' }} inner={{ paddingHorizontal: 16, paddingVertical: 10 }}><Text selectable style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>{m.text}</Text></Panel> : null}
           {!busy ? (
             <View style={{ flexDirection: 'row' }}>
               <Btn icon="copy-outline" size={16} color={c.sub} label="Copier" onPress={() => Clipboard.setStringAsync(m.text)} />
@@ -218,7 +227,7 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
       );
     const live = busy && i === msgs.length - 1;
     return (
-      <View style={{ marginBottom: 18 }}>
+      <Panel c={c} style={{ marginBottom: 18 }} inner={{ padding: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
           <Image source={LOGO} style={{ width: 24, height: 24 }} />
           <Text style={{ color: c.text, fontWeight: '700' }}>Mamrys AI</Text>
@@ -235,17 +244,19 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
             {!busy && i === msgs.length - 1 ? <Btn icon="refresh" size={18} color={c.sub} label="Réessayer" onPress={() => retry(i)} /> : null}
           </View>
         ) : null}
-      </View>
+      </Panel>
     );
   };
 
   const canSend = !!(text.trim() || att.length);
+  const hour = new Date().getHours();
+  const greet = hour >= 18 || hour < 5 ? 'Bonsoir' : 'Bonjour';
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 6 }}>
-        <Btn icon="menu" size={26} color={c.text} label="Menu" onPress={() => setDrawer(true)} />
-        <Text style={{ flex: 1, textAlign: 'center', color: c.text, fontSize: 17, fontWeight: '700' }}>Mamrys AI</Text>
-        <Btn icon="create-outline" size={26} color={c.text} label="Nouvelle conversation" onPress={() => !busy && newChat()} />
+        <Hex c={c} size={40} icon="layers-outline" label="Menu" onPress={() => setDrawer(true)} />
+        <Text style={{ flex: 1, textAlign: 'center', color: c.text, fontSize: 13, fontWeight: '700', letterSpacing: 5 }}>MAMRYS AI</Text>
+        <Hex c={c} size={40} icon="create-outline" label="Nouvelle conversation" onPress={() => !busy && newChat()} />
       </View>
 
       {msgs.length ? (
@@ -261,17 +272,22 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
           onContentSizeChange={() => atBottom.current && listRef.current?.scrollToEnd({ animated: false })}
         />
       ) : (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 }}>
-          <Image source={LOGO} style={{ width: 90, height: 90 }} />
-          <Text style={{ color: c.text, fontSize: 22, fontWeight: '700', textAlign: 'center' }}>Comment puis-je t'aider ?</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
-            {IDEAS.map((s) => (
-              <Pressable key={s} onPress={() => setText(s + ' : ')} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9 }}>
-                <Text style={{ color: c.sub }}>{s}</Text>
-              </Pressable>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 18, gap: 10 }}>
+          <Core />
+          <Text style={{ color: c.accent, fontSize: 11, letterSpacing: 4 }}>MAMRYS AI · EN LIGNE</Text>
+          <Text style={{ color: c.text, fontSize: 28, fontWeight: '700', textAlign: 'center' }}>{greet} <Text style={{ color: c.accent }}>{user.name}</Text></Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: 12, marginTop: 8 }}>
+            {IDEAS.map(([icon, title, sub, start]) => (
+              <View key={title} style={{ width: '50%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 }}>
+                <Hex c={c} size={48} icon={icon} label={title} onPress={() => setText(start)} />
+                <Pressable style={{ flex: 1 }} onPress={() => setText(start)}>
+                  <Text style={{ color: c.text, fontWeight: '700' }}>{title}</Text>
+                  <Text style={{ color: c.sub, fontSize: 12 }}>{sub}</Text>
+                </Pressable>
+              </View>
             ))}
           </View>
-        </View>
+        </ScrollView>
       )}
 
       {plus ? (
@@ -283,7 +299,7 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
         </View>
       ) : null}
 
-      <View style={{ marginHorizontal: 10, marginTop: 4, backgroundColor: c.bubble, borderRadius: 26, padding: 6 }}>
+      <Panel c={c} glow cut={20} style={{ marginHorizontal: 10, marginTop: 4 }} inner={{ padding: 7 }}>
         {imageMode ? (
           <Pressable onPress={() => setImageMode(false)}><Text style={{ color: c.accent, paddingHorizontal: 12, paddingTop: 6 }}>🎨 Créer une image ✕</Text></Pressable>
         ) : null}
@@ -298,7 +314,7 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
           </View>
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-          <Btn icon={plus ? 'close' : 'add'} size={26} color={c.text} label="Ajouter" onPress={() => setPlus(!plus)} />
+          <Hex c={c} size={38} icon={plus ? 'close' : 'add'} label="Ajouter" onPress={() => setPlus(!plus)} />
           <TextInput
             style={{ flex: 1, color: c.text, fontSize: 16, maxHeight: 140, paddingVertical: 8, paddingHorizontal: 4 }}
             multiline
@@ -309,16 +325,10 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
             onFocus={() => setPlus(false)}
           />
           {listening ? <ActivityIndicator style={{ padding: 8 }} color={c.accent} /> : <Btn icon={rec ? 'stop-circle' : 'mic-outline'} color={rec ? c.danger : c.text} label="Micro" onPress={mic} />}
-          <Btn
-            icon={busy ? 'stop' : 'arrow-up'}
-            color={c.onInvert}
-            label={busy ? 'Arrêter' : 'Envoyer'}
-            onPress={() => (busy ? abort.current?.abort() : send())}
-            style={{ backgroundColor: c.invert, borderRadius: 20, opacity: busy || canSend ? 1 : 0.35 }}
-          />
+          <Hex c={c} size={44} filled icon={busy ? 'stop' : 'arrow-up'} label={busy ? 'Arrêter' : 'Envoyer'} onPress={() => (busy ? abort.current?.abort() : send())} style={{ opacity: busy || canSend ? 1 : 0.4 }} />
         </View>
-      </View>
-      <Text style={{ color: c.sub, fontSize: 11, textAlign: 'center', paddingVertical: 5 }}>Mamrys AI peut se tromper. © Mamrys Company</Text>
+      </Panel>
+      <Text style={{ color: c.sub, fontSize: 11, textAlign: 'center', paddingVertical: 5 }}>Mamrys AI peut se tromper. © 2027 Mamrys Company</Text>
 
       <Drawer
         c={c} visible={drawer} onClose={() => setDrawer(false)} chats={chats} current={cur} user={user.name}

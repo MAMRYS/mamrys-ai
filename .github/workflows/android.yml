@@ -16,8 +16,9 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
+      - run: sed -i "s/versionCode [0-9]*/versionCode $((GITHUB_RUN_NUMBER + 1))/" android/app/build.gradle
       - run: ./gradlew assembleRelease
         working-directory: android
       - run: cp android/app/build/outputs/apk/release/app-release.apk MamrysAI.apk
-      - run: gh release create "v1.0.${{ github.run_number }}" MamrysAI.apk --title "Mamrys AI 1.0.${{ github.run_number }}" --notes "Application Android Mamrys AI, par Mamrys Company."
+      - run: gh release create "v2.0.${{ github.run_number }}" MamrysAI.apk --title "Mamrys AI 2.0.${{ github.run_number }}" --notes "Application Android Mamrys AI, par Mamrys Company."
         env: { GH_TOKEN: "${{ github.token }}" }

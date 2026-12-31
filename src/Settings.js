@@ -33,9 +33,9 @@ export default function Settings({ c, visible, onClose, prefs, setPrefs, user, o
             {about ? (
               <View style={{ alignItems: 'center', padding: 24, gap: 8 }}>
                 <Image source={require('../assets/logo.png')} style={{ width: 80, height: 80 }} />
-                <Text style={{ color: c.text, fontSize: 18, fontWeight: '700' }}>Mamrys AI 1.0.0</Text>
+                <Text style={{ color: c.text, fontSize: 18, fontWeight: '700' }}>Mamrys AI 2.0.0</Text>
                 <Text style={{ color: c.text, textAlign: 'center' }}>Mamrys AI appartient à Mamrys Company.</Text>
-                <Text style={{ color: c.sub }}>© 2026 Mamrys Company</Text>
+                <Text style={{ color: c.sub }}>© 2027 Mamrys Company</Text>
               </View>
             ) : null}
           </ScrollView>

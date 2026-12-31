@@ -1,2 +1,2 @@
-export const light = { dark: false, bg: '#FFFFFF', side: '#F9F9F9', bubble: '#F1F1F1', text: '#0D0D0D', sub: '#6B6B6B', line: '#E5E5E5', accent: '#0B6FE0', code: '#F6F8FA', danger: '#D13438', invert: '#0D0D0D', onInvert: '#FFFFFF' };
-export const dark = { dark: true, bg: '#212121', side: '#171717', bubble: '#2F2F2F', text: '#ECECEC', sub: '#A0A0A0', line: '#3A3A3A', accent: '#2FB6F5', code: '#171717', danger: '#FF6B6B', invert: '#FFFFFF', onInvert: '#0D0D0D' };
+export const light = { dark: false, bg: '#F5F8FF', side: '#FFFFFF', bubble: '#FFFFFF', user: '#DCE8FF', text: '#0B1437', sub: '#5D6890', line: '#D6E0F5', accent: '#0B6FE0', code: '#EEF3FD', danger: '#D13438', invert: '#0B6FE0', onInvert: '#FFFFFF' };
+export const dark = { dark: true, bg: '#03050F', side: '#0A1029', bubble: '#0C1330', user: '#14245C', text: '#EEF3FF', sub: '#8F9CC9', line: '#1E2A55', accent: '#35E3F2', code: '#050919', danger: '#FF6B6B', invert: '#0B6FE0', onInvert: '#FFFFFF' };

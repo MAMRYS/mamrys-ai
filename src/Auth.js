@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Pressable, Image, ActivityIndicator, KeyboardAvoidingView, ScrollView } from 'react-native';
+import { View, Text, TextInput, Pressable, ActivityIndicator, KeyboardAvoidingView, ScrollView } from 'react-native';
 import { signIn, signUp } from './api';
+import { Core } from './nexus';
 
 export default function Auth({ c, onDone }) {
   const [create, setCreate] = useState(false);
@@ -24,7 +25,7 @@ export default function Auth({ c, onDone }) {
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 28, gap: 14 }}>
-        <Image source={require('../assets/logo.png')} style={{ width: 110, height: 110, alignSelf: 'center' }} />
+        <View style={{ alignSelf: 'center' }}><Core size={170} /></View>
         <Text style={{ color: c.text, fontSize: 30, fontWeight: '700', textAlign: 'center' }}>Mamrys AI</Text>
         <Text style={{ color: c.sub, textAlign: 'center', marginBottom: 10 }}>{create ? 'Crée ton compte Mamrys' : 'Connecte-toi avec ton compte Mamrys'}</Text>
         <TextInput style={input} placeholder="Nom d'utilisateur" placeholderTextColor={c.sub} autoCapitalize="none" autoCorrect={false} value={name} onChangeText={setName} />
