@@ -20,5 +20,5 @@ jobs:
       - run: ./gradlew assembleRelease
         working-directory: android
       - run: cp android/app/build/outputs/apk/release/app-release.apk MamrysAI.apk
-      - run: gh release create "v2.0.${{ github.run_number }}" MamrysAI.apk --title "Mamrys AI 2.0.${{ github.run_number }}" --notes "Application Android Mamrys AI, par Mamrys Company."
+      - run: gh release create "v3.0.${{ github.run_number }}" MamrysAI.apk --title "Mamrys AI 3.0.${{ github.run_number }}" --notes "Application Android Mamrys AI, par Mamrys Company."
         env: { GH_TOKEN: "${{ github.token }}" }

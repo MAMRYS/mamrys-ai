@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetch } from 'expo/fetch';
 import { File, Paths } from 'expo-file-system';
-import { SUPABASE_URL, SUPABASE_KEY, AI_API, MODEL } from './config';
+import { SUPABASE_URL, SUPABASE_KEY, AI_API } from './config';
 
 const KEY = 'mamrys_session';
 let session = null;
@@ -69,13 +69,24 @@ function fail(status) {
   return new Error('Mamrys AI ne répond pas pour le moment (code ' + status + ').');
 }
 
-export async function streamChat(messages, onDelta, signal) {
-  const r = await fetch(AI_API + '/v1/chat/completions', {
+export async function changePassword(password) {
+  const r = await fetch(SUPABASE_URL + '/auth/v1/user', { method: 'PUT', headers: await headers({ apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }), body: JSON.stringify({ password }) });
+  if (!r.ok) throw fail(r.status);
+}
+
+export async function streamChat(messages, onDelta, signal, model, onFallback) {
+  const ask = async (id) => fetch(AI_API + '/v1/chat/completions', {
     method: 'POST',
     signal,
     headers: await headers({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify({ model: MODEL, messages, stream: true }),
+    body: JSON.stringify({ model: id, messages, stream: true }),
   });
+  let r = await ask(model);
+  // Modèle indisponible : on passe sur Nova et on le dit à la personne.
+  if (!r.ok && r.status !== 401 && r.status !== 429 && model !== 'openai') {
+    onFallback();
+    r = await ask('openai');
+  }
   if (!r.ok) throw fail(r.status);
   if (!(r.headers.get('content-type') || '').includes('event-stream')) {
     const d = await r.json();

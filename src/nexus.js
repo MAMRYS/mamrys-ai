@@ -46,19 +46,20 @@ export function Panel({ c, children, fill, glow, cut = 18, style, inner }) {
   );
 }
 
-function useLoop(duration) {
+function useLoop(duration, still) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (still) return;
     const a = Animated.loop(Animated.timing(v, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true }));
     a.start();
     return () => a.stop();
-  }, []);
+  }, [still]);
   return v;
 }
 
 export function Sky({ c }) {
   const { width, height } = useWindowDimensions();
-  const drift = useLoop(24000);
+  const drift = useLoop(24000, c.calm);
   const { pts, lines } = useMemo(() => {
     let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -89,8 +90,8 @@ export function Sky({ c }) {
   );
 }
 
-function Ring({ size, color, duration, reverse, dot }) {
-  const v = useLoop(duration);
+function Ring({ size, color, duration, reverse, dot, still }) {
+  const v = useLoop(duration, still);
   const r = size / 2 - 5;
   const around = 2 * Math.PI * r;
   return (
@@ -103,15 +104,15 @@ function Ring({ size, color, duration, reverse, dot }) {
   );
 }
 
-export function Core({ size = 190 }) {
+export function Core({ size = 190, still }) {
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Defs><RadialGradient id="core"><Stop offset="0" stopColor="#35E3F2" stopOpacity="0.55" /><Stop offset="1" stopColor="#0B6FE0" stopOpacity="0" /></RadialGradient></Defs>
         <Circle cx={size / 2} cy={size / 2} r={size * 0.42} fill="url(#core)" />
       </Svg>
-      <Ring size={size} color="#35E3F2" duration={9000} dot />
-      <Ring size={size * 0.8} color="#0B6FE0" duration={6000} reverse />
+      <Ring size={size} color="#35E3F2" duration={9000} dot still={still} />
+      <Ring size={size * 0.8} color="#0B6FE0" duration={6000} reverse still={still} />
       <Image source={require('../assets/logo.png')} style={{ width: size * 0.48, height: size * 0.48 }} />
     </View>
   );

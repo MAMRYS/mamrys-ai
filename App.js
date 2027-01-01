@@ -15,7 +15,10 @@ import Markdown from './src/Markdown';
 import Auth from './src/Auth';
 import Drawer from './src/Drawer';
 import Settings from './src/Settings';
-import { Btn, Row } from './src/ui';
+import { Btn } from './src/ui';
+import Sheet, { Option } from './src/Sheet';
+import Voice from './src/Voice';
+import { MODELS, PLUGINS, DEF, modelOf, toggle } from './src/catalog';
 import { Sky, Hex, Panel, Core } from './src/nexus';
 
 const LOGO = require('./assets/logo.png');
@@ -40,14 +43,15 @@ function Root() {
   const system = useColorScheme();
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState(null);
-  const [prefs, setPrefs] = useState({ theme: 'dark', instructions: '' });
-  const c = (prefs.theme === 'auto' ? system : prefs.theme) === 'dark' ? dark : light;
+  const [prefs, setPrefs] = useState(DEF);
+  const base = (prefs.theme === 'auto' ? system : prefs.theme) === 'dark' ? dark : light;
+  const c = { ...base, accent: prefs.accent || base.accent, calm: prefs.calm };
 
   useEffect(() => {
     (async () => {
       try {
         const p = await AsyncStorage.getItem('mamrys_prefs');
-        if (p) setPrefs(JSON.parse(p));
+        if (p) setPrefs({ ...DEF, ...JSON.parse(p) });
         setUser(await loadSession());
       } catch {}
       setReady(true);
@@ -77,7 +81,7 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
   const [busy, setBusy] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [settings, setSettings] = useState(false);
-  const [plus, setPlus] = useState(false);
+  const [sheet, setSheet] = useState(null); // 'plus' | 'plugins' | 'models'
   const [imageMode, setImageMode] = useState(false);
   const [rec, setRec] = useState(false);
   const [listening, setListening] = useState(false);
@@ -85,7 +89,7 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
   const abort = useRef(null);
   const listRef = useRef(null);
   const atBottom = useRef(true);
-  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
 
   useEffect(() => {
     AsyncStorage.getItem(store).then((s) => setChats(s ? JSON.parse(s) : [])).catch(() => setChats([]));
@@ -126,8 +130,15 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
         const image = await makeImage(prompt, abort.current.signal);
         patchMsg(cid, id, () => ({ image, prompt }));
       } else {
-        const sys = SYSTEM + ` Date : ${new Date().toLocaleDateString('fr-FR')}.` + (prefs.instructions ? `\nPréférences de la personne : ${prefs.instructions}` : '');
-        await streamChat([{ role: 'system', content: sys }, ...history.filter((m) => !m.error).slice(-20).map(toApi)], (d) => patchMsg(cid, id, (m) => ({ text: m.text + d })), abort.current.signal);
+        const tones = { Court: 'Réponds de façon très courte.', 'Détaillé': 'Réponds de façon détaillée.', Simple: 'Utilise des mots très simples et des phrases courtes.' };
+        const sys = [SYSTEM, `Date : ${new Date().toLocaleDateString('fr-FR')}.`, `La personne s'appelle ${prefs.name || user.name}.`, tones[prefs.tone],
+          ...PLUGINS.filter((x) => prefs.plugins.includes(x[0])).map((x) => x[4]), prefs.instructions && `Préférences de la personne : ${prefs.instructions}`].filter(Boolean).join('\n');
+        const web = prefs.plugins.includes('web');
+        const [chosen, label] = modelOf(prefs.model);
+        patchMsg(cid, id, () => ({ by: web ? label + ' · recherche web' : label }));
+        await streamChat([{ role: 'system', content: sys }, ...history.filter((m) => !m.error).slice(-20).map(toApi)], (d) => patchMsg(cid, id, (m) => ({ text: m.text + d })), abort.current.signal,
+          web ? 'gemini-search' : chosen,
+          () => patchMsg(cid, id, () => ({ by: web ? 'Recherche web indisponible : réponse sans internet.' : `${label} est indisponible : réponse donnée par Mamrys Nova.` })));
       }
     } catch (e) {
       if (!abort.current.signal.aborted) patchMsg(cid, id, (m) => ({ error: true, text: m.text || '⚠️ ' + (/network|fetch/i.test(e.message) ? 'Pas de connexion internet.' : e.message) }));
@@ -163,11 +174,11 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
     Speech.stop();
     if (speaking === m.id) return setSpeaking(null);
     setSpeaking(m.id);
-    Speech.speak(m.text.replace(/[*#`|>_]/g, '').slice(0, Speech.maxSpeechInputLength), { language: 'fr-FR', onDone: () => setSpeaking(null) });
+    Speech.speak(m.text.replace(/[*#`|>_]/g, '').slice(0, Speech.maxSpeechInputLength), { language: prefs.voice, rate: prefs.rate, onDone: () => setSpeaking(null) });
   }
 
   async function pickImage(camera) {
-    setPlus(false);
+    setSheet(null);
     try {
       if (camera && !(await ImagePicker.requestCameraPermissionsAsync()).granted) return;
       const r = await (camera ? ImagePicker.launchCameraAsync : ImagePicker.launchImageLibraryAsync)({ mediaTypes: ['images'], quality: 0.4, base64: true });
@@ -178,7 +189,7 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
     } catch { Alert.alert("Impossible d'ouvrir la photo."); }
   }
   async function pickFile() {
-    setPlus(false);
+    setSheet(null);
     try {
       const r = await DocumentPicker.getDocumentAsync({ type: ['text/*', 'application/json', 'application/javascript', 'application/xml'] });
       if (r.canceled) return;
@@ -187,27 +198,27 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
       setAtt((x) => [...x, { id: uid(), name: a.name, content }]);
     } catch { Alert.alert('Impossible de lire ce fichier.'); }
   }
-  async function mic() {
+  async function startMic() {
     try {
-      if (!rec) {
-        if (!(await AudioModule.requestRecordingPermissionsAsync()).granted) return Alert.alert('Autorise le micro dans les réglages du téléphone.');
-        Speech.stop();
-        await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-        await recorder.prepareToRecordAsync();
-        recorder.record();
-        setRec(true);
-      } else {
-        setRec(false);
-        setListening(true);
-        await recorder.stop();
-        await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+      if (!(await AudioModule.requestRecordingPermissionsAsync()).granted) return Alert.alert('Autorise le micro dans les réglages du téléphone.');
+      Speech.stop();
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+      setRec(true);
+    } catch (e) { Alert.alert('Message vocal', e.message); }
+  }
+  async function stopMic(cancel) {
+    setRec(false);
+    setListening(!cancel);
+    try {
+      await recorder.stop();
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+      if (!cancel) {
         const said = await transcribe(recorder.uri);
         setText((t) => (t ? t + ' ' : '') + said);
       }
-    } catch (e) {
-      setRec(false);
-      Alert.alert('Message vocal', e.message);
-    }
+    } catch (e) { Alert.alert('Message vocal', e.message); }
     setListening(false);
   }
 
@@ -230,7 +241,7 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
       <Panel c={c} style={{ marginBottom: 18 }} inner={{ padding: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
           <Image source={LOGO} style={{ width: 24, height: 24 }} />
-          <Text style={{ color: c.text, fontWeight: '700' }}>Mamrys AI</Text>
+          <Text style={{ color: c.text, fontWeight: '700' }}>{m.by || 'Mamrys AI'}</Text>
         </View>
         {m.image ? <Image source={{ uri: m.image }} style={{ width: '100%', aspectRatio: 1, borderRadius: 16 }} /> : null}
         {m.text ? <Markdown text={m.text} c={c} /> : live ? <View style={{ flexDirection: 'row', gap: 8 }}><ActivityIndicator color={c.accent} /><Text style={{ color: c.sub }}>{m.isImage ? "Création de l'image…" : 'Réflexion…'}</Text></View> : !m.image ? <Text style={{ color: c.sub }}>Réponse arrêtée.</Text> : null}
@@ -273,9 +284,9 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
         />
       ) : (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 18, gap: 10 }}>
-          <Core />
+          <Core still={c.calm} />
           <Text style={{ color: c.accent, fontSize: 11, letterSpacing: 4 }}>MAMRYS AI · EN LIGNE</Text>
-          <Text style={{ color: c.text, fontSize: 28, fontWeight: '700', textAlign: 'center' }}>{greet} <Text style={{ color: c.accent }}>{user.name}</Text></Text>
+          <Text style={{ color: c.text, fontSize: 28, fontWeight: '700', textAlign: 'center' }}>{greet} <Text style={{ color: c.accent }}>{prefs.name || user.name}</Text></Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: 12, marginTop: 8 }}>
             {IDEAS.map(([icon, title, sub, start]) => (
               <View key={title} style={{ width: '50%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 }}>
@@ -289,15 +300,6 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
           </View>
         </ScrollView>
       )}
-
-      {plus ? (
-        <View style={{ borderTopWidth: 1, borderColor: c.line }}>
-          <Row c={c} icon="camera-outline" text="Appareil photo" onPress={() => pickImage(true)} />
-          <Row c={c} icon="image-outline" text="Photos" onPress={() => pickImage(false)} />
-          <Row c={c} icon="document-outline" text="Fichier texte" onPress={pickFile} />
-          <Row c={c} icon="color-palette-outline" text="Créer une image" onPress={() => { setImageMode(true); setAtt([]); setPlus(false); }} />
-        </View>
-      ) : null}
 
       <Panel c={c} glow cut={20} style={{ marginHorizontal: 10, marginTop: 4 }} inner={{ padding: 7 }}>
         {imageMode ? (
@@ -313,23 +315,50 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
             ))}
           </View>
         ) : null}
+        {PLUGINS.some((p) => prefs.plugins.includes(p[0])) ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 8, paddingBottom: 4 }}>
+            {PLUGINS.filter((p) => prefs.plugins.includes(p[0])).map((p) => (
+              <Pressable key={p[0]} onPress={() => setPrefs({ ...prefs, plugins: toggle(prefs.plugins, p[0]) })} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+                <Text style={{ color: c.accent, fontSize: 12 }}>{p[1]} ✕</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+        {rec ? <Voice c={c} recorder={recorder} onCancel={() => stopMic(true)} onDone={() => stopMic(false)} /> : (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-          <Hex c={c} size={38} icon={plus ? 'close' : 'add'} label="Ajouter" onPress={() => setPlus(!plus)} />
+          <Hex c={c} size={38} icon="add" label="Ajouter" onPress={() => setSheet('plus')} />
           <TextInput
             style={{ flex: 1, color: c.text, fontSize: 16, maxHeight: 140, paddingVertical: 8, paddingHorizontal: 4 }}
             multiline
-            placeholder={rec ? 'Je t’écoute… touche le carré' : listening ? 'Transcription…' : imageMode ? "Décris l'image" : 'Message à Mamrys AI'}
+            placeholder={listening ? 'Transcription…' : imageMode ? "Décris l'image" : 'Message à Mamrys AI'}
             placeholderTextColor={c.sub}
             value={text}
             onChangeText={setText}
-            onFocus={() => setPlus(false)}
+            onFocus={() => setSheet(null)}
           />
-          {listening ? <ActivityIndicator style={{ padding: 8 }} color={c.accent} /> : <Btn icon={rec ? 'stop-circle' : 'mic-outline'} color={rec ? c.danger : c.text} label="Micro" onPress={mic} />}
+          {listening ? <ActivityIndicator style={{ padding: 8 }} color={c.accent} /> : <Btn icon="mic-outline" color={c.text} label="Micro" onPress={startMic} />}
           <Hex c={c} size={44} filled icon={busy ? 'stop' : 'arrow-up'} label={busy ? 'Arrêter' : 'Envoyer'} onPress={() => (busy ? abort.current?.abort() : send())} style={{ opacity: busy || canSend ? 1 : 0.4 }} />
         </View>
+        )}
+        <Pressable onPress={() => setSheet('models')} style={{ flexDirection: 'row', alignSelf: 'center', gap: 6, paddingTop: 2 }}>
+          <Text style={{ color: c.accent, fontSize: 12, fontWeight: '700' }}>{modelOf(prefs.model)[1]} ▾</Text>
+        </Pressable>
       </Panel>
       <Text style={{ color: c.sub, fontSize: 11, textAlign: 'center', paddingVertical: 5 }}>Mamrys AI peut se tromper. © 2027 Mamrys Company</Text>
 
+      <Sheet c={c} visible={sheet === 'plus'} title="Ajouter" onClose={() => setSheet(null)}>
+        <Option c={c} icon="camera-outline" title="Appareil photo" sub="Prendre une photo" onPress={() => pickImage(true)} />
+        <Option c={c} icon="image-outline" title="Photos" sub="Choisir une image" onPress={() => pickImage(false)} />
+        <Option c={c} icon="document-outline" title="Fichiers" sub="Texte, code, tableau" onPress={pickFile} />
+        <Option c={c} icon="color-palette-outline" title="Créer une image" sub="Décris, Mamrys dessine" on={imageMode} onPress={() => { setImageMode(true); setAtt([]); setSheet(null); }} />
+        <Option c={c} icon="extension-puzzle-outline" title="Plug-ins" sub="Ajouter des pouvoirs" onPress={() => setSheet('plugins')} />
+      </Sheet>
+      <Sheet c={c} visible={sheet === 'plugins'} title="Plug-ins" onClose={() => setSheet(null)}>
+        {PLUGINS.map(([id, t, sub, icon]) => <Option key={id} c={c} icon={icon} title={t} sub={sub} on={prefs.plugins.includes(id)} onPress={() => setPrefs({ ...prefs, plugins: toggle(prefs.plugins, id) })} />)}
+      </Sheet>
+      <Sheet c={c} visible={sheet === 'models'} title="Modèles Mamrys" onClose={() => setSheet(null)}>
+        {MODELS.map(([id, t, sub, icon]) => <Option key={id} c={c} icon={icon} title={t} sub={sub} on={prefs.model === id} onPress={() => { setPrefs({ ...prefs, model: id }); setSheet(null); }} />)}
+      </Sheet>
       <Drawer
         c={c} visible={drawer} onClose={() => setDrawer(false)} chats={chats} current={cur} user={user.name}
         onOpen={(id) => { if (!busy) { setCur(id); setDrawer(false); } }}
@@ -339,7 +368,7 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
         onSettings={() => { setDrawer(false); setSettings(true); }}
       />
       <Settings
-        c={c} visible={settings} onClose={() => setSettings(false)} prefs={prefs} setPrefs={setPrefs} user={user.name}
+        c={c} visible={settings} onClose={() => setSettings(false)} prefs={prefs} setPrefs={setPrefs} user={user.name} chats={chats}
         onClear={() => { abort.current?.abort(); setChats([]); setCur(null); }}
         onLogout={onLogout}
       />
