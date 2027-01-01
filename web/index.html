@@ -190,6 +190,50 @@ footer{filter:drop-shadow(0 0 26px #1f8fff45)}
 @media(max-width:760px){#app{padding-left:0}#dock{display:none}header button{display:flex}aside{left:8px}
 .orbit{height:auto;grid-template-columns:1fr 1fr;gap:12px}.orbit .core{grid-column:1/-1;width:150px;justify-self:center}.links{display:none}
 .node,.node:nth-of-type(n){position:static;flex-direction:row;text-align:left}.node .hx{width:44px;height:48px}}
+
+/* ===== menus, paramètres, micro ===== */
+.pop{position:fixed;z-index:20;width:min(330px,calc(100vw - 20px));max-height:min(470px,70dvh);overflow:auto;padding:8px;background:var(--box);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 70px #000b,0 0 40px -10px #35e3f255;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.pop h4{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--sub);padding:8px 10px 4px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:12px;text-align:left}
+.opt:hover{background:var(--hover)}
+.opt .ico{width:36px;height:40px;flex:none;display:grid;place-items:center;clip-path:var(--hex);background:var(--hover);color:var(--accent)}
+.opt.on .ico{background:linear-gradient(160deg,#35e3f2,#0b6fe0,#8b5cff);color:#fff}
+.opt span:nth-child(2){flex:1;line-height:1.35;font-weight:550;font-size:14px}
+.opt small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+#model{height:34px;display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap}
+#model:hover{background:var(--hover)}
+#model .i{width:15px;height:15px;color:var(--accent)}
+.note{display:block;font-size:12px;color:var(--sub);margin-bottom:6px}
+#voice{display:flex;align-items:center;gap:12px;height:84px}
+#voice canvas{flex:1;min-width:0;height:64px}
+#voice time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent)}
+#voice button{width:44px;height:48px;display:grid;place-items:center;clip-path:var(--hex);background:var(--hover);flex:none}
+#voice button:last-child{background:linear-gradient(135deg,#0b6fe0,#35e3f2);color:#fff}
+#box.rec>:not(#voice){display:none!important}
+dialog#dlg{width:min(860px,96vw);height:min(600px,92dvh);padding:0;overflow:hidden;background:var(--box);border-radius:26px}
+dialog#dlg[open]{display:flex}
+#dlg>*{margin:0}
+#tabs{width:220px;flex:none;display:flex;flex-direction:column;gap:4px;padding:18px 12px;border-right:1px solid var(--line)}
+#tabs h2{font-size:16px;padding:0 8px 12px}
+#tabs button{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;text-align:left;font-size:14px;white-space:nowrap}
+#tabs button:hover,#tabs button.on{background:var(--hover)}
+#tabs button.on{box-shadow:inset 2px 0 var(--accent)}
+#pane{flex:1;min-width:0;overflow:auto;padding:22px 26px}
+#pane h3{font-size:20px;margin-bottom:14px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.set small{display:block;color:var(--sub);font-size:12px}
+.set select,.set input{border:1px solid var(--line);background:var(--box);border-radius:10px;padding:7px 10px;max-width:230px}
+.stack{display:block}.stack textarea,.stack input{display:block;width:100%;max-width:none;margin-top:8px}
+.btn{border:1px solid var(--line);border-radius:10px;padding:8px 14px;white-space:nowrap}
+.btn:hover{background:var(--hover)}.btn.red{color:#ff6b6b}
+.sw{width:46px;height:26px;flex:none;border-radius:20px;background:var(--line);position:relative}
+.sw::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.sw[aria-checked=true]{background:var(--accent)}.sw[aria-checked=true]::after{left:23px}
+.dots{display:flex;gap:10px}.dots button{width:28px;height:30px;clip-path:var(--hex)}.dots button.on{outline:0;transform:scale(1.35)}
+#closeset{position:absolute;right:14px;top:14px;padding:6px;display:flex}
+:root.calm *,:root.calm *::before,:root.calm *::after{animation:none!important;transition:none!important}
+@media(max-width:760px){#model span{display:none}dialog#dlg[open]{flex-direction:column}#tabs{width:auto;flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 50px 10px 10px}#tabs h2{display:none}#pane{padding:16px}}
 </style>
 </head>
 <body>
@@ -233,6 +277,7 @@ footer{filter:drop-shadow(0 0 26px #1f8fff45)}
           <button class="ic" id="add" title="Ajouter une photo ou un fichier" aria-label="Ajouter un fichier"></button>
           <button class="ic" id="draw" title="Créer une image"></button>
           <span class="space"></span>
+          <button id="model" aria-haspopup="true" title="Choisir le modèle"></button>
           <button class="ic" id="mic" title="Message vocal" aria-label="Micro"></button>
           <button class="ic" id="send" aria-label="Envoyer"></button>
         </div>
@@ -244,16 +289,8 @@ footer{filter:drop-shadow(0 0 26px #1f8fff45)}
   </main>
 </div>
 
-<dialog id="dlg">
-  <h2>Paramètres</h2>
-  <p id="who"></p>
-  <label class="sub" for="inst">Comment Mamrys AI doit te répondre ?</label>
-  <textarea class="field" id="inst" rows="4"></textarea>
-  <p class="sub">Mamrys AI appartient à Mamrys Company. © 2027 Mamrys Company</p>
-  <button class="field" id="wipe">Supprimer toutes les conversations</button>
-  <button class="field" id="out">Se déconnecter</button>
-  <form method="dialog"><button class="big" style="width:100%">Fermer</button></form>
-</dialog>
+<dialog id="dlg" aria-label="Paramètres"><nav id="tabs"></nav><section id="pane"></section><button id="closeset" aria-label="Fermer"></button></dialog>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
 
 <script src="marked.min.js"></script>
 <script src="purify.min.js"></script>
@@ -266,12 +303,32 @@ const $ = (s) => document.querySelector(s);
 const ICONS={plus:'<path d="M5 12h14" /><path d="M12 5v14" />',image:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />',mic:'<path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" />',up:'<path d="m5 12 7-7 7 7" /><path d="M12 19V5" />',stop:'<rect width="18" height="18" x="3" y="3" rx="2" />',panel:'<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" />',edit:'<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />',search:'<path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" />',trash:'<path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',pen:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />',copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',volume:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" />',like:'<path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88" /><path d="M7 10v12" />',dislike:'<path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88" /><path d="M17 14V2" />',retry:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />',sun:'<path d="M12 2v2" /><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715" /><path d="M16 12a4 4 0 0 0-4-4" /><path d="m19 5-1.256 1.256" /><path d="M20 12h2" />',settings:'<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" />',bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />',mail:'<path d="M13 21h8" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />',rocket:'<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" />',code:'<path d="m18 16 4-4-4-4" /><path d="m6 8-4 4 4 4" /><path d="m14.5 4-5 16" />',load:'<path d="M21 12a9 9 0 1 1-6.219-8.56" />',clip:'<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" />',x:'<path d="M18 6 6 18" /><path d="m6 6 12 12" />'};
 const svg = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const setIcon = (sel, n) => ($(sel).innerHTML = svg(n));
+Object.assign(ICONS,{camera:'<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" />',file:'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />',globe:'<circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" />',puzzle:'<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" />',lang:'<path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" />',school:'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />',check:'<path d="M20 6 9 17l-5-5" />',user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />',palette:'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />',sliders:'<path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" />',data:'<ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5" /><path d="M3 12a9 3 0 0 0 18 0" />',info:'<circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />',down:'<path d="m6 9 6 6 6-6" />',zap:'<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />',brain:'<path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /><path d="M18 18a4 4 0 0 0 2-7.465" /><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" />',spark:'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" />',hammer:'<path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9" /><path d="m18 15 4-4" /><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" />',gem:'<path d="M10.5 3 8 9l4 13 4-13-2.5-6" /><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" /><path d="M2 9h20" />'});
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v, (x, y) => (x === 'data' ? undefined : y))); } catch {} };
 
 let session = load('mamrys_ai_session', null), chats = [], cur = null, att = [], busy = null, creating = false, imageMode = false, recorder = null;
+const MODELS = [
+  ['openai', 'Mamrys Nova', 'Pour tout, tous les jours', 'spark'],
+  ['openai-fast', 'Mamrys Flash', 'Réponses très rapides', 'zap'],
+  ['openai-large', 'Mamrys Titan', 'Questions difficiles', 'gem'],
+  ['qwen-coder', 'Mamrys Forge', 'Code et programmation', 'hammer'],
+  ['deepseek', 'Mamrys Sage', 'Réflexion et analyse', 'brain'],
+];
+const PLUGINS = [
+  ['web', 'Recherche web', 'Cherche des informations récentes', 'globe', ''],
+  ['trad', 'Traducteur', 'Traduit avec précision', 'lang', 'Agis en traducteur : traduis fidèlement le message (vers le français, ou vers la langue demandée).'],
+  ['prof', 'Professeur', 'Explique étape par étape', 'school', 'Agis en professeur : explique étape par étape, avec des mots simples et un exemple.'],
+  ['redac', 'Rédacteur', 'Messages et textes soignés', 'pen', 'Agis en rédacteur : produis un texte soigné, prêt à envoyer.'],
+  ['dev', 'Expert code', 'Code complet et expliqué', 'code', 'Agis en développeur expert : donne du code complet et correct, puis explique brièvement.'],
+];
+const DEF = { name: '', model: 'openai', plugins: [], inst: '', tone: 'Normal', accent: '', size: '15', calm: false, voice: 'fr-FR', rate: '1' };
+let P = { ...DEF };
+const savePrefs = () => { save('mamrys_ai_prefs_' + session.id, P); applyPrefs(); };
+const shown = () => P.name || session.name;
+const model = () => MODELS.find((m) => m[0] === P.model) || MODELS[0];
 const images = new Map(); // images créées : gardées le temps de la visite
 
 /* ---------- compte ---------- */
@@ -310,9 +367,10 @@ function start() {
   $('#auth').hidden = !!session; $('#app').hidden = !session;
   if (!session) return;
   chats = load('mamrys_ai_chats_' + session.id, []); cur = null;
+  P = { ...DEF, inst: load('mamrys_ai_inst', ''), ...load('mamrys_ai_prefs_' + session.id, {}) };
   $('#opts').replaceChildren(el('span', { className: 'avatar', textContent: session.name[0].toUpperCase() }), el('span', { className: 'who' }, session.name, el('small', { textContent: 'Mamrys Company' })));
   $('#opts').insertAdjacentHTML('beforeend', svg('settings'));
-  drawList(); drawFeed();
+  applyPrefs(); drawList(); drawFeed();
 }
 const persist = () => session && save('mamrys_ai_chats_' + session.id, chats);
 const chat = () => chats.find((c) => c.id === cur);
@@ -337,14 +395,14 @@ function answerNode(m, i, c) {
   const live = busy && i === c.msgs.length - 1;
   const body = el('div', { className: 'md' });
   if (m.text) markdown(body, m.text); else body.textContent = live ? (m.isImage ? "Création de l'image…" : 'Réflexion…') : m.isImage && images.has(m.id) ? '' : m.isImage ? "Image non gardée. Touche « Réessayer » pour la refaire." : 'Réponse arrêtée.';
-  const box = el('div', { className: 'a' + (live ? ' live' : '') }, body);
+  const box = el('div', { className: 'a' + (live ? ' live' : '') }, el('span', { className: 'note', textContent: m.note || m.by || 'Mamrys AI' }), body);
   if (images.has(m.id)) box.append(el('img', { src: images.get(m.id), alt: 'Image créée' }), el('br'), el('a', { href: images.get(m.id), download: 'mamrys-ai.jpg', textContent: "Télécharger l'image" }));
   if (!live) {
     const tools = el('div', { className: 'tools' });
     const tool = (ic, t, f, on) => tools.append(el('button', { innerHTML: svg(ic), title: t, ariaLabel: t, onclick: f, className: on ? 'on' : '' }));
     if (!m.isImage) {
       tool('copy', 'Copier', () => navigator.clipboard.writeText(m.text));
-      tool('volume', 'Lire', () => { const s = speechSynthesis; if (s.speaking) return s.cancel(); const u = new SpeechSynthesisUtterance(m.text.replace(/[*#`|>_]/g, '')); u.lang = 'fr-FR'; s.speak(u); });
+      tool('volume', 'Lire', () => { const s = speechSynthesis; if (s.speaking) return s.cancel(); const u = new SpeechSynthesisUtterance(m.text.replace(/[*#`|>_]/g, '')); u.lang = P.voice; u.rate = +P.rate; s.speak(u); });
       tool('like', 'J’aime', () => { m.vote = m.vote === 1 ? 0 : 1; persist(); drawFeed(true); }, m.vote === 1);
       tool('dislike', 'Je n’aime pas', () => { m.vote = m.vote === -1 ? 0 : -1; persist(); drawFeed(true); }, m.vote === -1);
     }
@@ -376,7 +434,7 @@ function drawFeed(keepScroll) {
       n.firstChild.innerHTML = svg(ic);
       return n;
     });
-    return f.replaceChildren(el('div', { id: 'hello' }, el('div', { className: 'orbit' }, links.firstChild, el('div', { className: 'core' }, el('i'), el('i'), el('i'), el('b'), el('img', { src: 'logo.png', alt: '' })), ...nodes), el('p', { className: 'kicker', textContent: 'Mamrys AI · en ligne' }), el('h1', { textContent: (h >= 18 || h < 5 ? 'Bonsoir ' : 'Bonjour ') + session.name })));
+    return f.replaceChildren(el('div', { id: 'hello' }, el('div', { className: 'orbit' }, links.firstChild, el('div', { className: 'core' }, el('i'), el('i'), el('i'), el('b'), el('img', { src: 'logo.png', alt: '' })), ...nodes), el('p', { className: 'kicker', textContent: 'Mamrys AI · en ligne' }), el('h1', { textContent: (h >= 18 || h < 5 ? 'Bonsoir ' : 'Bonjour ') + shown() })));
   }
   f.replaceChildren(el('div', { className: 'col' }, ...c.msgs.map((m, i) => (m.role === 'user' ? userNode : answerNode)(m, i, c))));
   f.scrollTop = keepScroll ? top : f.scrollHeight;
@@ -406,8 +464,19 @@ async function answer(c, history, asImage) {
       if (!r.ok) throw fail(r.status);
       images.set(m.id, URL.createObjectURL(await r.blob()));
     } else {
-      const sys = SYSTEM + ` Date : ${new Date().toLocaleDateString('fr-FR')}.` + (load('mamrys_ai_inst', '') ? `\nPréférences de la personne : ${load('mamrys_ai_inst', '')}` : '');
-      const r = await fetch(AI + '/v1/chat/completions', { method: 'POST', signal: ctl.signal, headers: await headers({ 'Content-Type': 'application/json' }), body: JSON.stringify({ model: 'openai', stream: true, messages: [{ role: 'system', content: sys }, ...history.filter((x) => !x.error).slice(-20).map(toApi)] }) });
+      const tones = { Court: 'Réponds de façon très courte.', 'Détaillé': 'Réponds de façon détaillée.', Simple: 'Utilise des mots très simples et des phrases courtes.' };
+      const sys = [SYSTEM, `Date : ${new Date().toLocaleDateString('fr-FR')}.`, `La personne s'appelle ${shown()}.`, tones[P.tone] || '',
+        ...PLUGINS.filter((x) => P.plugins.includes(x[0])).map((x) => x[4]), P.inst ? 'Préférences de la personne : ' + P.inst : ''].filter(Boolean).join('\n');
+      const messages = [{ role: 'system', content: sys }, ...history.filter((x) => !x.error).slice(-20).map(toApi)];
+      const ask = async (id) => fetch(AI + '/v1/chat/completions', { method: 'POST', signal: ctl.signal, headers: await headers({ 'Content-Type': 'application/json' }), body: JSON.stringify({ model: id, stream: true, messages }) });
+      const web = P.plugins.includes('web'), wanted = web ? 'gemini-search' : model()[0];
+      let r = await ask(wanted);
+      m.by = web ? model()[1] + ' · recherche web' : model()[1];
+      if (!r.ok && r.status !== 401 && r.status !== 429 && wanted !== 'openai') {
+        m.by = 'Mamrys Nova';
+        m.note = web ? 'Recherche web indisponible : réponse sans internet.' : model()[1] + ' est indisponible : réponse donnée par Mamrys Nova.';
+        r = await ask('openai');
+      }
       if (!r.ok) throw fail(r.status);
       if (!(r.headers.get('content-type') || '').includes('event-stream')) m.text = (await r.json()).choices?.[0]?.message?.content || '';
       else {
@@ -450,9 +519,10 @@ const idle = () => $('#send').classList.toggle('idle', !busy && !$('#in').value.
 const grow = () => { idle(); const i = $('#in'); i.style.height = 'auto'; i.style.height = i.scrollHeight + 'px'; };
 function drawChips() {
   $('#chips').replaceChildren(...att.map((a) => el('button', { innerHTML: svg('clip'), title: 'Retirer', onclick: () => { att = att.filter((x) => x !== a); drawChips(); idle(); } }, a.name + ' ✕')),
-    ...[]);
+    ...PLUGINS.filter((x) => P.plugins.includes(x[0])).map((x) => el('button', { title: 'Désactiver', onclick: () => togglePlugin(x[0]) }, x[1] + ' ✕')),
+    ...(imageMode ? [el('button', { onclick: () => setImage(false) }, 'Créer une image ✕')] : []));
 }
-function setImage(v) { imageMode = v; $('#draw').classList.toggle('on', v); $('#in').placeholder = v ? "Décris l'image" : 'Message à Mamrys AI'; drawChips(); }
+function setImage(v) { imageMode = v; $('#in').placeholder = v ? "Décris l'image" : 'Message à Mamrys AI'; drawChips(); }
 const read = (f, how) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r[how](f); });
 $('#file').onchange = async (e) => {
   for (const f of e.target.files) {
@@ -461,35 +531,137 @@ $('#file').onchange = async (e) => {
   }
   e.target.value = ''; drawChips(); idle();
 };
+/* ---------- micro : on voit la voix ---------- */
+let discard = false;
 $('#mic').onclick = async () => {
-  if (recorder) return recorder.stop();
+  if (recorder) return;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), parts = [];
+    const audio = new AudioContext(), an = audio.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.7;
+    audio.createMediaStreamSource(stream).connect(an);
     recorder = new MediaRecorder(stream);
+    const t0 = Date.now(), cv = el('canvas'), time = el('time', { textContent: '0:00' });
+    const stop = (cancel) => { discard = cancel; recorder?.state === 'recording' && recorder.stop(); };
+    const view = el('div', { id: 'voice' }, el('button', { innerHTML: svg('x'), ariaLabel: 'Annuler', onclick: () => stop(true) }), cv, time, el('button', { innerHTML: svg('check'), ariaLabel: 'Valider', onclick: () => stop(false) }));
+    $('#box').append(view); $('#box').classList.add('rec');
+    const data = new Uint8Array(an.frequencyBinCount), g = cv.getContext('2d');
+    const draw = () => {
+      if (!view.isConnected) return;
+      const w = (cv.width = cv.clientWidth * devicePixelRatio), h = (cv.height = cv.clientHeight * devicePixelRatio);
+      an.getByteFrequencyData(data);
+      const n = 48, step = w / n, grad = g.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, '#0b6fe0'); grad.addColorStop(0.5, '#35e3f2'); grad.addColorStop(1, '#8b5cff');
+      g.fillStyle = grad; g.shadowColor = '#35e3f2'; g.shadowBlur = 12;
+      for (let i = 0; i < n; i++) {
+        const v = data[Math.floor(Math.abs(i - n / 2 + 0.5)) * 2 + 2] / 255;
+        const bar = Math.max(step * 0.45, v * h * 0.95);
+        g.beginPath(); g.roundRect(i * step + step * 0.28, (h - bar) / 2, step * 0.45, bar, step); g.fill();
+      }
+      const sec = Math.floor((Date.now() - t0) / 1000);
+      time.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+      requestAnimationFrame(draw);
+    };
+    draw();
     recorder.ondataavailable = (e) => parts.push(e.data);
     recorder.onstop = async () => {
-      const type = recorder.mimeType; recorder = null; stream.getTracks().forEach((t) => t.stop());
-      $('#mic').classList.remove('on'); setIcon('#mic', 'load');
+      const type = recorder.mimeType; recorder = null; stream.getTracks().forEach((t) => t.stop()); audio.close();
+      view.remove(); $('#box').classList.remove('rec');
+      if (discard) return;
+      setIcon('#mic', 'load'); $('#in').placeholder = 'Transcription…';
       try {
         let done = false;
-        for (const model of ['scribe', 'whisper-large-v3']) {
+        for (const m of ['scribe', 'whisper-large-v3']) {
           const fd = new FormData();
-          fd.append('file', new Blob(parts, { type }), type.includes('mp4') ? 'voix.mp4' : 'voix.webm'); fd.append('model', model);
+          fd.append('file', new Blob(parts, { type }), type.includes('mp4') ? 'voix.mp4' : 'voix.webm'); fd.append('model', m);
           const r = await fetch(AI + '/v1/audio/transcriptions', { method: 'POST', headers: await headers(), body: fd });
           if (r.ok) { $('#in').value += ((await r.json()).text || '').trim(); grow(); done = true; break; }
         }
         if (!done) throw 0;
       } catch { alert("Je n'ai pas réussi à écouter. Réessaie."); }
-      setIcon('#mic', 'mic'); idle();
+      setIcon('#mic', 'mic'); setImage(imageMode); idle();
     };
-    recorder.start(); $('#mic').classList.add('on'); setIcon('#mic', 'stop');
+    recorder.start();
   } catch { alert('Autorise le micro dans le navigateur.'); }
 };
+
+/* ---------- menus ---------- */
+const closePop = () => document.querySelector('.pop')?.remove();
+const opt = (ic, title, sub, onclick, on) => { const b = el('button', { className: 'opt' + (on ? ' on' : ''), onclick }, el('span', { className: 'ico' }), el('span', {}, title, el('small', { textContent: sub }))); b.firstChild.innerHTML = svg(ic); if (on) b.insertAdjacentHTML('beforeend', svg('check')); return b; };
+function pop(anchor, ...kids) {
+  closePop();
+  const m = el('div', { className: 'pop', onclick: (e) => e.stopPropagation() }, ...kids);
+  document.body.append(m);
+  const r = anchor.getBoundingClientRect(), above = r.top > innerHeight - r.bottom;
+  m.style.left = Math.max(10, Math.min(r.left, innerWidth - m.offsetWidth - 10)) + 'px';
+  if (above) m.style.bottom = innerHeight - r.top + 8 + 'px'; else m.style.top = r.bottom + 8 + 'px';
+  m.style.maxHeight = (above ? r.top : innerHeight - r.bottom) - 18 + 'px';
+}
+function togglePlugin(id) { P.plugins = P.plugins.includes(id) ? P.plugins.filter((x) => x !== id) : [...P.plugins, id]; savePrefs(); drawChips(); }
+const pluginList = (again) => PLUGINS.map(([id, t, sub, ic]) => opt(ic, t, sub, () => { togglePlugin(id); again(); }, P.plugins.includes(id)));
+function plusMenu() {
+  const a = $('#add'), pick = (sel) => () => { closePop(); $(sel).click(); };
+  pop(a, el('h4', { textContent: 'Ajouter' }), opt('camera', 'Appareil photo', 'Prendre une photo', pick('#cam')), opt('image', 'Photos', 'Choisir une image', () => { closePop(); $('#file').accept = 'image/*'; $('#file').click(); }),
+    opt('file', 'Fichiers', 'Texte, code, tableau', () => { closePop(); $('#file').accept = '.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,text/*'; $('#file').click(); }),
+    opt('spark', 'Créer une image', 'Décris, Mamrys dessine', () => { closePop(); setImage(true); $('#in').focus(); }, imageMode),
+    opt('puzzle', 'Plug-ins', P.plugins.length ? P.plugins.length + ' activé(s)' : 'Ajouter des pouvoirs', () => pop(a, el('h4', { textContent: 'Plug-ins' }), ...pluginList(plusMenuPlugins))));
+}
+const plusMenuPlugins = () => pop($('#add'), el('h4', { textContent: 'Plug-ins' }), ...pluginList(plusMenuPlugins));
+const modelList = (again) => MODELS.map(([id, t, sub, ic]) => opt(ic, t, sub, () => { P.model = id; savePrefs(); again(); }, P.model === id));
+$('#add').onclick = (e) => { e.stopPropagation(); plusMenu(); };
+$('#model').onclick = (e) => { e.stopPropagation(); pop($('#model'), el('h4', { textContent: 'Modèles Mamrys' }), ...modelList(closePop)); };
+$('#cam').onchange = (e) => $('#file').onchange(e);
+document.addEventListener('click', closePop);
+document.addEventListener('keydown', (e) => e.key === 'Escape' && closePop());
+
+/* ---------- paramètres ---------- */
+function applyPrefs() {
+  const root = document.documentElement;
+  P.accent ? root.style.setProperty('--accent', P.accent) : root.style.removeProperty('--accent');
+  document.body.style.fontSize = P.size + 'px';
+  root.classList.toggle('calm', P.calm);
+  $('#model').innerHTML = svg(model()[3]) + '<span>' + model()[1] + '</span>' + svg('down');
+}
+let tab = 'profil';
+const TABS = [['profil', 'user', 'Profil'], ['look', 'palette', 'Apparence'], ['perso', 'sliders', 'Personnalisation'], ['models', 'brain', 'Modèles'], ['plugins', 'puzzle', 'Plug-ins'], ['voice', 'volume', 'Voix'], ['data', 'data', 'Données'], ['about', 'info', 'À propos']];
+const line = (title, sub, control, stack) => el('label', { className: 'set' + (stack ? ' stack' : '') }, el('span', {}, title, el('small', { textContent: sub })), control);
+const field = (key, props = {}) => el(props.rows ? 'textarea' : 'input', { ...props, value: P[key], oninput: (e) => { P[key] = e.target.value; savePrefs(); if (!chat()) drawFeed(); } });
+const choose = (key, list) => { const s = el('select', { onchange: () => { P[key] = s.value; savePrefs(); } }, ...list.map(([v, t]) => el('option', { value: v, textContent: t }))); s.value = P[key]; return s; };
+const btn = (text, onclick, red) => el('button', { type: 'button', className: 'btn' + (red ? ' red' : ''), textContent: text, onclick });
+function settings() {
+  closePop();
+  $('#tabs').replaceChildren(el('h2', { textContent: 'Paramètres' }), ...TABS.map(([id, ic, t]) => { const b = el('button', { className: id === tab ? 'on' : '', innerHTML: svg(ic), onclick: () => { tab = id; settings(); } }); b.append(t); return b; }));
+  const pane = [el('h3', { textContent: TABS.find((t) => t[0] === tab)[2] })];
+  if (tab === 'profil') {
+    const pass = el('input', { type: 'password', placeholder: 'Nouveau mot de passe', autocomplete: 'new-password' });
+    pane.push(line('Ton nom', 'Mamrys AI t’appellera comme ça', field('name', { placeholder: session.name, maxLength: 30 })),
+      line('Identifiant de connexion', 'Ne change pas', el('b', { textContent: session.name })),
+      line('Mot de passe', '6 caractères minimum', el('span', {}, pass, ' ', btn('Changer', async () => {
+        if (pass.value.length < 6) return alert('6 caractères minimum.');
+        try { const r = await fetch(URL_SB + '/auth/v1/user', { method: 'PUT', headers: { ...(await headers({ 'Content-Type': 'application/json' })), apikey: KEY }, body: JSON.stringify({ password: pass.value }) }); if (!r.ok) throw 0; pass.value = ''; alert('Mot de passe changé.'); }
+        catch { alert('Impossible de changer le mot de passe.'); }
+      }))),
+      line('Session', 'Quitter ce compte sur cet appareil', btn('Se déconnecter', () => { busy?.abort(); persist(); session = null; localStorage.removeItem('mamrys_ai_session'); images.clear(); $('#dlg').close(); start(); })));
+  }
+  if (tab === 'look') {
+    const dots = el('span', { className: 'dots' }, ...['', '#8b5cff', '#2ee59d', '#ffb020', '#ff5c93'].map((c) => el('button', { type: 'button', ariaLabel: 'Couleur', className: P.accent === c ? 'on' : '', style: 'background:' + (c || '#35e3f2'), onclick: () => { P.accent = c; savePrefs(); settings(); } })));
+    const calm = el('button', { type: 'button', className: 'sw', role: 'switch', ariaLabel: 'Animations', onclick: () => { P.calm = !P.calm; savePrefs(); settings(); } }); calm.setAttribute('aria-checked', String(!P.calm));
+    const theme = el('select', { onchange: () => setTheme(theme.value) }, el('option', { value: 'dark', textContent: 'Sombre' }), el('option', { value: 'light', textContent: 'Clair' })); theme.value = document.documentElement.dataset.theme;
+    pane.push(line('Thème', 'Clair ou sombre', theme), line('Couleur', 'La couleur des détails', dots), line('Taille du texte', 'Dans les conversations', choose('size', [['14', 'Petite'], ['15', 'Normale'], ['17', 'Grande']])), line('Animations', 'Lumières et mouvements', calm));
+  }
+  if (tab === 'perso') pane.push(line('Style des réponses', 'Comment Mamrys AI parle', choose('tone', ['Normal', 'Court', 'Détaillé', 'Simple'].map((x) => [x, x]))), line('Tes consignes', 'Ce que Mamrys AI doit toujours savoir', field('inst', { rows: 6, className: 'field', maxLength: 1500, placeholder: 'Exemple : je prépare une entreprise, réponds en français.' }), true));
+  if (tab === 'models') pane.push(...modelList(settings));
+  if (tab === 'plugins') pane.push(...pluginList(settings));
+  if (tab === 'voice') pane.push(line('Langue de lecture', 'Pour le bouton « Lire »', choose('voice', [['fr-FR', 'Français'], ['en-US', 'Anglais'], ['ar-SA', 'Arabe']])), line('Vitesse', 'Vitesse de la voix', choose('rate', [['0.8', 'Lente'], ['1', 'Normale'], ['1.3', 'Rapide']])));
+  if (tab === 'data') pane.push(line('Exporter', 'Télécharger tes conversations', btn('Télécharger', () => { const u = URL.createObjectURL(new Blob([JSON.stringify(chats, (k, v) => (k === 'data' ? undefined : v), 2)], { type: 'application/json' })); el('a', { href: u, download: 'mamrys-ai-conversations.json' }).click(); setTimeout(() => URL.revokeObjectURL(u), 1000); })),
+    line('Tout supprimer', chats.length + ' conversation(s)', btn('Supprimer', () => { if (busy || !confirm('Supprimer toutes les conversations ?')) return; chats = []; cur = null; persist(); drawList(); drawFeed(); settings(); }, true)));
+  if (tab === 'about') pane.push(el('p', { textContent: 'Mamrys AI appartient à Mamrys Company.' }), el('p', { className: 'sub', textContent: 'Version 3.0 · © 2027 Mamrys Company' }));
+  $('#pane').replaceChildren(...pane);
+  if (!$('#dlg').open) $('#dlg').showModal();
+}
+
 $('#in').oninput = grow;
 $('#in').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send(); } };
 $('#send').onclick = send;
-$('#add').onclick = () => $('#file').click();
-$('#draw').onclick = () => setImage(!imageMode);
 $('#new').onclick = () => { if (busy) return; cur = null; att = []; drawChips(); $('#side').classList.remove('open'); drawList(); drawFeed(); $('#in').focus(); };
 $('#search').oninput = drawList;
 $('#menu').onclick = () => (matchMedia('(max-width:760px)').matches ? $('#side').classList.toggle('open') : $('#app').classList.toggle('folded'));
@@ -497,12 +669,11 @@ $('#main').addEventListener('click', (e) => { if (!e.target.closest('#menu')) $(
 const setTheme = (t) => { document.documentElement.dataset.theme = t; save('mamrys_ai_theme', t); };
 setTheme(load('mamrys_ai_theme', 'dark'));
 $('#theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-$('#opts').onclick = () => { $('#who').textContent = 'Compte : ' + session.name; $('#inst').value = load('mamrys_ai_inst', ''); $('#dlg').showModal(); };
-$('#inst').oninput = () => save('mamrys_ai_inst', $('#inst').value);
-$('#wipe').onclick = () => { if (busy || !confirm('Supprimer toutes les conversations ?')) return; chats = []; cur = null; persist(); drawList(); drawFeed(); $('#dlg').close(); };
-$('#out').onclick = () => { busy?.abort(); persist(); session = null; localStorage.removeItem('mamrys_ai_session'); images.clear(); $('#dlg').close(); start(); };
+$('#opts').onclick = settings;
+$('#closeset').onclick = () => $('#dlg').close();
 setIcon('#menu', 'panel'); setIcon('#theme', 'sun'); setIcon('#add', 'plus'); setIcon('#mic', 'mic'); setIcon('#sicon', 'search'); setIcon('#send', 'up');
-$('#draw').innerHTML = svg('image') + '<span>Créer une image</span>';
+$('#draw').remove();
+setIcon('#closeset', 'x');
 $('#new').innerHTML = svg('edit') + 'Nouvelle conversation';
 for (const [ic, label, start_] of [['bulb', 'Idées', 'Donne-moi des idées pour '], ['mail', 'Écrire', 'Aide-moi à écrire '], ['code', 'Coder', 'Aide-moi à coder '], ['rocket', 'Mon projet', 'Aide-moi à préparer mon projet : ']])
   $('#below').append(el('button', { innerHTML: svg(ic) + label, onclick: () => { $('#in').value = start_; grow(); $('#in').focus(); } }));
