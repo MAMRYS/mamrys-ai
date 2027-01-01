@@ -19,7 +19,7 @@ export default function Voice({ c, recorder, onCancel, onDone }) {
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 68 }}>
       <Hex c={c} size={40} icon="close" label="Annuler" onPress={onCancel} />
       <View style={{ flex: 1, height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {levels.map((v, i) => <View key={i} style={{ width: 3, height: 4 + v * 48, borderRadius: 2, backgroundColor: i < N / 3 ? '#0B6FE0' : i < (2 * N) / 3 ? '#35E3F2' : '#8B5CFF' }} />)}
+        {levels.map((v, i) => <View key={i} style={{ width: 3, height: 4 + v * 48, borderRadius: 2, backgroundColor: i < N / 3 ? '#0B6FE0' : i < (2 * N) / 3 ? '#35E3F2' : '#0A4FD0' }} />)}
       </View>
       <Text style={{ color: c.accent, fontSize: 12 }}>{Math.floor(sec / 60)}:{String(sec % 60).padStart(2, '0')}</Text>
       <Hex c={c} size={44} filled icon="checkmark" label="Valider" onPress={onDone} />

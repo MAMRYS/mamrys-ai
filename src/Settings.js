@@ -7,7 +7,7 @@ import { Hex, Panel } from './nexus';
 import { changePassword } from './api';
 
 const TABS = [['profil', 'Profil'], ['look', 'Apparence'], ['perso', 'Personnalisation'], ['models', 'Modèles'], ['plugins', 'Plug-ins'], ['voice', 'Voix'], ['data', 'Données'], ['about', 'À propos']];
-const COLORS = ['', '#8B5CFF', '#2EE59D', '#FFB020', '#FF5C93'];
+const COLORS = ['', '#3B82F6', '#2EE59D', '#FFB020', '#FF5C93'];
 
 export default function Settings({ c, visible, onClose, prefs, setPrefs, user, chats, onClear, onLogout }) {
   const [tab, setTab] = useState('profil');

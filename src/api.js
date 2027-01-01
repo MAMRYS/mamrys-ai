@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetch } from 'expo/fetch';
 import { File, Paths } from 'expo-file-system';
-import { SUPABASE_URL, SUPABASE_KEY, AI_API } from './config';
+import { SUPABASE_URL, SUPABASE_KEY, AI_API, VOICE_API } from './config';
 
 const KEY = 'mamrys_session';
 let session = null;
@@ -123,14 +123,7 @@ export async function makeImage(prompt, signal) {
 }
 
 export async function transcribe(uri) {
-  let last;
-  for (const model of ['whisper-large-v3', 'openai/gpt-transcribe']) {
-    const form = new FormData();
-    form.append('file', new File(uri));
-    form.append('model', model);
-    const r = await fetch(AI_API + '/v1/audio/transcriptions', { method: 'POST', headers: await headers(), body: form });
-    if (r.ok) return ((await r.json()).text || '').trim();
-    last = r.status;
-  }
-  throw fail(last);
+  const r = await fetch(VOICE_API, { method: 'POST', headers: await headers({ 'Content-Type': 'audio/mp4' }), body: await new File(uri).bytes() });
+  if (!r.ok) throw new Error('Je n’ai pas réussi à écouter. Réessaie.');
+  return ((await r.json()).text || '').trim();
 }

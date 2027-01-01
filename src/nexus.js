@@ -9,7 +9,7 @@ const Grad = ({ id }) => (
     <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
       <Stop offset="0" stopColor="#35E3F2" />
       <Stop offset="0.5" stopColor="#0B6FE0" />
-      <Stop offset="1" stopColor="#8B5CFF" />
+      <Stop offset="1" stopColor="#0A4FD0" />
     </LinearGradient>
   </Defs>
 );
@@ -75,10 +75,10 @@ export function Sky({ c }) {
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
         <Defs>
           <RadialGradient id="halo"><Stop offset="0" stopColor="#0B6FE0" stopOpacity="0.28" /><Stop offset="1" stopColor="#0B6FE0" stopOpacity="0" /></RadialGradient>
-          <RadialGradient id="violet"><Stop offset="0" stopColor="#7B3CFF" stopOpacity="0.22" /><Stop offset="1" stopColor="#7B3CFF" stopOpacity="0" /></RadialGradient>
+          <RadialGradient id="deep"><Stop offset="0" stopColor="#0B6FE0" stopOpacity="0.22" /><Stop offset="1" stopColor="#0B6FE0" stopOpacity="0" /></RadialGradient>
         </Defs>
         <Circle cx={width / 2} cy={height * 0.3} r={width * 0.8} fill="url(#halo)" />
-        <Circle cx={width} cy={height} r={width * 0.8} fill="url(#violet)" />
+        <Circle cx={width} cy={height} r={width * 0.8} fill="url(#deep)" />
       </Svg>
       <Animated.View style={move}>
         <Svg width={width} height={height}>
