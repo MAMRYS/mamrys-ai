@@ -312,13 +312,19 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v, (x, y) 
 let session = load('mamrys_ai_session', null), chats = [], cur = null, att = [], busy = null, creating = false, imageMode = false, recorder = null;
 const MODELS = [
   ['openai', 'Mamrys Nova', 'Pour tout, tous les jours', 'spark'],
-  ['openai-fast', 'Mamrys Flash', 'Réponses très rapides', 'zap'],
-  ['openai-large', 'Mamrys Titan', 'Questions difficiles', 'gem'],
-  ['qwen-coder', 'Mamrys Forge', 'Code et programmation', 'hammer'],
-  ['deepseek', 'Mamrys Sage', 'Réflexion et analyse', 'brain'],
+  ['openai/gpt-6-luna', 'Mamrys Flash', 'Réponses rapides', 'zap'],
+  ['z-ai/glm-5.3-flash', 'Mamrys Éclair', 'Petites questions', 'bulb'],
+  ['tencent/hy4.1-flash', 'Mamrys Zéphyr', 'Léger et rapide', 'globe'],
+  ['meta/llama-4-maverick', 'Mamrys Atlas', 'Culture générale', 'school'],
+  ['deepseek/deepseek-v4.1-flash-1017', 'Mamrys Sage', 'Réflexion et analyse', 'brain'],
+  ['minimax/minimax-m3', 'Mamrys Forge', 'Code et projets', 'hammer'],
+  ['mistralai/mistral-large-4', 'Mamrys Orion', 'Textes soignés', 'pen'],
+  ['x-ai/grok-4.3', 'Mamrys Comète', 'Discussion et idées', 'rocket'],
+  ['moonshotai/kimi-k2.6', 'Mamrys Titan', 'Longs documents', 'gem'],
+  ['z-ai/glm-5.3', 'Mamrys Génie', 'Problèmes difficiles', 'puzzle'],
+  ['nvidia/nemotron-3-ultra', 'Mamrys Vega', 'Raisonnement avancé', 'check'],
 ];
 const PLUGINS = [
-  ['web', 'Recherche web', 'Cherche des informations récentes', 'globe', ''],
   ['trad', 'Traducteur', 'Traduit avec précision', 'lang', 'Agis en traducteur : traduis fidèlement le message (vers le français, ou vers la langue demandée).'],
   ['prof', 'Professeur', 'Explique étape par étape', 'school', 'Agis en professeur : explique étape par étape, avec des mots simples et un exemple.'],
   ['redac', 'Rédacteur', 'Messages et textes soignés', 'pen', 'Agis en rédacteur : produis un texte soigné, prêt à envoyer.'],
@@ -469,12 +475,12 @@ async function answer(c, history, asImage) {
         ...PLUGINS.filter((x) => P.plugins.includes(x[0])).map((x) => x[4]), P.inst ? 'Préférences de la personne : ' + P.inst : ''].filter(Boolean).join('\n');
       const messages = [{ role: 'system', content: sys }, ...history.filter((x) => !x.error).slice(-20).map(toApi)];
       const ask = async (id) => fetch(AI + '/v1/chat/completions', { method: 'POST', signal: ctl.signal, headers: await headers({ 'Content-Type': 'application/json' }), body: JSON.stringify({ model: id, stream: true, messages }) });
-      const web = P.plugins.includes('web'), wanted = web ? 'gemini-search' : model()[0];
+      const wanted = model()[0];
       let r = await ask(wanted);
-      m.by = web ? model()[1] + ' · recherche web' : model()[1];
+      m.by = model()[1];
       if (!r.ok && r.status !== 401 && r.status !== 429 && wanted !== 'openai') {
         m.by = 'Mamrys Nova';
-        m.note = web ? 'Recherche web indisponible : réponse sans internet.' : model()[1] + ' est indisponible : réponse donnée par Mamrys Nova.';
+        m.note = model()[1] + ' est indisponible : réponse donnée par Mamrys Nova.';
         r = await ask('openai');
       }
       if (!r.ok) throw fail(r.status);
@@ -570,7 +576,7 @@ $('#mic').onclick = async () => {
       setIcon('#mic', 'load'); $('#in').placeholder = 'Transcription…';
       try {
         let done = false;
-        for (const m of ['scribe', 'whisper-large-v3']) {
+        for (const m of ['whisper-large-v3', 'openai/gpt-transcribe']) {
           const fd = new FormData();
           fd.append('file', new Blob(parts, { type }), type.includes('mp4') ? 'voix.mp4' : 'voix.webm'); fd.append('model', m);
           const r = await fetch(AI + '/v1/audio/transcriptions', { method: 'POST', headers: await headers(), body: fd });

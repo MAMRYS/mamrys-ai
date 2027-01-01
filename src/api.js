@@ -124,7 +124,7 @@ export async function makeImage(prompt, signal) {
 
 export async function transcribe(uri) {
   let last;
-  for (const model of ['scribe', 'whisper-large-v3']) {
+  for (const model of ['whisper-large-v3', 'openai/gpt-transcribe']) {
     const form = new FormData();
     form.append('file', new File(uri));
     form.append('model', model);

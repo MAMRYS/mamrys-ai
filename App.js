@@ -133,12 +133,11 @@ function Chat({ c, user, prefs, setPrefs, onLogout }) {
         const tones = { Court: 'Réponds de façon très courte.', 'Détaillé': 'Réponds de façon détaillée.', Simple: 'Utilise des mots très simples et des phrases courtes.' };
         const sys = [SYSTEM, `Date : ${new Date().toLocaleDateString('fr-FR')}.`, `La personne s'appelle ${prefs.name || user.name}.`, tones[prefs.tone],
           ...PLUGINS.filter((x) => prefs.plugins.includes(x[0])).map((x) => x[4]), prefs.instructions && `Préférences de la personne : ${prefs.instructions}`].filter(Boolean).join('\n');
-        const web = prefs.plugins.includes('web');
         const [chosen, label] = modelOf(prefs.model);
-        patchMsg(cid, id, () => ({ by: web ? label + ' · recherche web' : label }));
+        patchMsg(cid, id, () => ({ by: label }));
         await streamChat([{ role: 'system', content: sys }, ...history.filter((m) => !m.error).slice(-20).map(toApi)], (d) => patchMsg(cid, id, (m) => ({ text: m.text + d })), abort.current.signal,
-          web ? 'gemini-search' : chosen,
-          () => patchMsg(cid, id, () => ({ by: web ? 'Recherche web indisponible : réponse sans internet.' : `${label} est indisponible : réponse donnée par Mamrys Nova.` })));
+          chosen,
+          () => patchMsg(cid, id, () => ({ by: `${label} est indisponible : réponse donnée par Mamrys Nova.` })));
       }
     } catch (e) {
       if (!abort.current.signal.aborted) patchMsg(cid, id, (m) => ({ error: true, text: m.text || '⚠️ ' + (/network|fetch/i.test(e.message) ? 'Pas de connexion internet.' : e.message) }));
