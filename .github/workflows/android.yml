@@ -17,8 +17,8 @@ jobs:
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
       - run: sed -i "s/versionCode [0-9]*/versionCode $((GITHUB_RUN_NUMBER + 1))/" android/app/build.gradle
-      - run: ./gradlew assembleRelease
+      - run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Pexpo.useLegacyPackaging=true
         working-directory: android
       - run: cp android/app/build/outputs/apk/release/app-release.apk MamrysAI.apk
-      - run: gh release create "v3.0.${{ github.run_number }}" MamrysAI.apk --title "Mamrys AI 3.0.${{ github.run_number }}" --notes "Application Android Mamrys AI, par Mamrys Company."
+      - run: gh release create "v3.1.${{ github.run_number }}" MamrysAI.apk --title "Mamrys AI 3.1.${{ github.run_number }}" --notes "Application Android Mamrys AI, par Mamrys Company."
         env: { GH_TOKEN: "${{ github.token }}" }
